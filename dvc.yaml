@@ -1,0 +1,46 @@
+stages:
+  process:
+    cmd: python src/data/process.py
+    deps:
+      - data/raw/house_data.csv
+      - src/data/process.py
+    params:
+      - data.raw_path
+      - data.cleaned_path
+    outs:
+      - data/processed/cleaned.csv
+
+  featurize:
+    cmd: python src/features/build_features.py
+    deps:
+      - data/processed/cleaned.csv
+      - src/features/build_features.py
+    params:
+      - data.cleaned_path
+      - data.features_path
+      - features.target
+      - features.numerical
+      - features.categorical
+      - model.preprocessor_path
+    outs:
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+
+  train:
+    cmd: python src/models/train.py
+    deps:
+      - data/processed/features.csv
+      - models/preprocessor.pkl
+      - src/models/train.py
+    params:
+      - data.features_path
+      - data.test_size
+      - data.random_state
+      - train
+      - model.artifact_path
+      - model.experiment_name
+    outs:
+      - models/model.pkl
+    metrics:
+      - metrics.json:
+          cache: false
